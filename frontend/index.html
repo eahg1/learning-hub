@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevAI Learning Hub — Docker · AI Agents · MLOps</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-purple: #bc8cff;
+      --accent-green: #3fb950;
+      --accent-orange: #f78166;
+      --docker: #2496ed;
+      --ai: #bc8cff;
+      --mlops: #3fb950;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,17,23,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--accent-blue); }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.docker { color: var(--docker); }
+    .nav-links a.ai    { color: var(--ai); }
+    .nav-links a.mlops { color: var(--mlops); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      background: linear-gradient(180deg, #0d1117 0%, #0a0f1a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 50%, rgba(36,150,237,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 50%, rgba(188,140,255,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 50% 80%, rgba(63,185,80,.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: .3rem 1rem;
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 .docker-c { color: var(--docker); }
+    .hero h1 .ai-c     { color: var(--ai); }
+    .hero h1 .mlops-c  { color: var(--mlops); }
+
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: .65rem 1.5rem;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .15s, opacity .15s;
+      border: none;
+    }
+
+    .btn:hover { transform: translateY(-1px); opacity: .9; }
+
+    .btn-docker  { background: var(--docker);  color: #fff; }
+    .btn-ai      { background: var(--ai);      color: #fff; }
+    .btn-mlops   { background: var(--mlops);   color: #000; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* TOPIC CARDS GRID */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+    }
+
+    .section-label {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+
+    .section h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color .2s, transform .2s;
+      cursor: default;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-blue);
+    }
+
+    .card.docker:hover  { border-color: var(--docker); }
+    .card.ai:hover      { border-color: var(--ai); }
+    .card.mlops:hover   { border-color: var(--mlops); }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: .75rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .card p {
+      font-size: .875rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      margin-right: .35rem;
+      margin-bottom: .35rem;
+    }
+
+    .tag-docker  { background: rgba(36,150,237,.15); color: var(--docker); }
+    .tag-ai      { background: rgba(188,140,255,.15); color: var(--ai); }
+    .tag-mlops   { background: rgba(63,185,80,.15);  color: var(--mlops); }
+    .tag-orange  { background: rgba(247,129,102,.15); color: var(--accent-orange); }
+
+    /* DIVIDER */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 1.5rem;
+    }
+
+    /* CODE BLOCK */
+    .code-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .code-dots { display: flex; gap: .4rem; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #28c840; }
+
+    .code-block pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+
+    .hl-k  { color: #ff7b72; }  /* keyword */
+    .hl-s  { color: #a5d6ff; }  /* string */
+    .hl-c  { color: #8b949e; }  /* comment */
+    .hl-v  { color: #79c0ff; }  /* variable/name */
+    .hl-n  { color: #3fb950; }  /* number / flag */
+
+    /* PIPELINE DIAGRAM */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin: 2rem 0;
+    }
+
+    .pipeline-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .6rem 1rem;
+      font-size: .85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pipeline-arrow {
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+
+    /* COMPARISON TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .875rem;
+    }
+
+    th {
+      background: var(--surface2);
+      padding: .85rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    td {
+      padding: .8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    /* QUIZ */
+    .quiz {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin: 2rem 0;
+    }
+
+    .quiz h3 {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      color: var(--accent-blue);
+    }
+
+    .quiz-question {
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+
+    .quiz-option {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      font-size: .9rem;
+      text-align: left;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .quiz-option:hover { border-color: var(--accent-blue); background: rgba(88,166,255,.08); }
+    .quiz-option.correct { border-color: var(--mlops); background: rgba(63,185,80,.12); color: var(--mlops); }
+    .quiz-option.wrong   { border-color: var(--accent-orange); background: rgba(247,129,102,.12); color: var(--accent-orange); }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      font-size: .875rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    /* PROGRESS */
+    .progress-track {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+    }
+
+    .progress-item {
+      flex: 1;
+      min-width: 150px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .progress-label {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: .5rem;
+    }
+
+    .progress-bar-bg {
+      background: var(--surface2);
+      border-radius: 20px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: .4rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: width 1s ease;
+    }
+
+    .progress-value {
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    footer a { color: var(--accent-blue); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 1rem; }
+      .nav-links { gap: .9rem; }
+      .hero { padding: 3.5rem 1rem 3rem; }
+      .pipeline { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Dev<span>AI</span> Hub</a>
+  <ul class="nav-links">
+    <li><a href="#docker" class="docker">Docker</a></li>
+    <li><a href="#ai-agents" class="ai">AI Agents</a></li>
+    <li><a href="#mlops" class="mlops">MLOps</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">Interactive Learning Guide · 2026 Edition</div>
+  <h1>
+    Master <span class="docker-c">Docker</span>,<br>
+    <span class="ai-c">AI Agents</span> &amp;
+    <span class="mlops-c">MLOps</span>
+  </h1>
+  <p>
+    From containerizing your first app to deploying production-grade AI pipelines —
+    learn the modern stack that powers today's intelligent systems.
+  </p>
+  <div class="hero-actions">
+    <a href="#docker"    class="btn btn-docker">Start with Docker</a>
+    <a href="#ai-agents" class="btn btn-ai">Explore AI Agents</a>
+    <a href="#mlops"     class="btn btn-mlops">Dive into MLOps</a>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<div class="section" style="padding-bottom:0">
+  <p class="section-label" style="color:var(--muted)">Your learning path</p>
+  <div class="progress-track">
+    <div class="progress-item">
+      <div class="progress-label">Docker Fundamentals</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:0%;background:var(--docker)" id="pb-docker"></div>
+      </div>
+      <div class="progress-value" style="color:var(--docker)" id="pv-docker">0%</div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-label">AI Agents</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:0%;background:var(--ai)" id="pb-ai"></div>
+      </div>
+      <div class="progress-value" style="color:var(--ai)" id="pv-ai">0%</div>
+    </div>
+    <div class="progress-item">
+      <div class="progress-label">MLOps Pipeline</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:0%;background:var(--mlops)" id="pb-mlops"></div>
+      </div>
+      <div class="progress-value" style="color:var(--mlops)" id="pv-mlops">0%</div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider" style="margin-top:3rem">
+
+<!-- ═══════════════ DOCKER ═══════════════ -->
+<section class="section" id="docker">
+  <p class="section-label" style="color:var(--docker)">Module 01</p>
+  <h2>Docker — Containerization Fundamentals</h2>
+  <p class="section-sub">
+    Docker packages your app and all its dependencies into a lightweight, portable container
+    that runs identically everywhere — dev, staging, and production.
+  </p>
+
+  <h3 style="margin-bottom:1rem;font-size:1rem;color:var(--muted)">Core Concepts</h3>
+  <div class="cards">
+    <div class="card docker">
+      <div class="card-icon">📦</div>
+      <h3>Images &amp; Containers</h3>
+      <p>An <strong>image</strong> is a read-only template (like a class). A <strong>container</strong> is a running instance (like an object). Images are built from a Dockerfile; containers are ephemeral by default.</p>
+      <span class="tag tag-docker">Dockerfile</span>
+      <span class="tag tag-docker">Layers</span>
+      <span class="tag tag-docker">Registry</span>
+    </div>
+    <div class="card docker">
+      <div class="card-icon">🗂️</div>
+      <h3>Volumes &amp; Bind Mounts</h3>
+      <p>Volumes persist data beyond container lifetimes. Bind mounts map a host directory into the container — perfect for live-reload during development.</p>
+      <span class="tag tag-docker">Persistence</span>
+      <span class="tag tag-docker">docker volume</span>
+    </div>
+    <div class="card docker">
+      <div class="card-icon">🌐</div>
+      <h3>Networking</h3>
+      <p>Containers communicate through virtual networks. <code>bridge</code> is the default; <code>host</code> skips isolation; user-defined networks enable service-name DNS resolution.</p>
+      <span class="tag tag-docker">bridge</span>
+      <span class="tag tag-docker">overlay</span>
+      <span class="tag tag-docker">DNS</span>
+    </div>
+    <div class="card docker">
+      <div class="card-icon">🔧</div>
+      <h3>Docker Compose</h3>
+      <p>Declare multi-container applications in a single <code>compose.yaml</code>. Define services, networks, and volumes; spin everything up with one command.</p>
+      <span class="tag tag-docker">compose.yaml</span>
+      <span class="tag tag-docker">multi-service</span>
+    </div>
+    <div class="card docker">
+      <div class="card-icon">⚡</div>
+      <h3>BuildKit &amp; Multi-Stage</h3>
+      <p>Multi-stage builds produce lean final images by copying only compiled artifacts from heavy build stages. BuildKit enables parallel layer building and secret mounts.</p>
+      <span class="tag tag-docker">Optimization</span>
+      <span class="tag tag-docker">BuildKit</span>
+    </div>
+    <div class="card docker">
+      <div class="card-icon">🔒</div>
+      <h3>Security Best Practices</h3>
+      <p>Run as non-root, use <code>distroless</code> or <code>alpine</code> base images, scan with <code>docker scout</code>, never bake secrets into layers.</p>
+      <span class="tag tag-docker">Least Privilege</span>
+      <span class="tag tag-orange">Security</span>
+    </div>
+  </div>
+
+  <!-- DOCKERFILE EXAMPLE -->
+  <h3 style="margin:2rem 0 .75rem;font-size:1rem;color:var(--muted)">Example — Python ML App Dockerfile</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      </div>
+      <span>Dockerfile</span>
+    </div>
+    <pre><span class="hl-c"># ── Stage 1: build deps ──────────────────────────────────────</span>
+<span class="hl-k">FROM</span> <span class="hl-s">python:3.11-slim</span> <span class="hl-k">AS</span> <span class="hl-v">builder</span>
+<span class="hl-k">WORKDIR</span> /app
+<span class="hl-k">COPY</span> requirements.txt .
+<span class="hl-k">RUN</span> pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+<span class="hl-c"># ── Stage 2: lean runtime image ───────────────────────────────</span>
+<span class="hl-k">FROM</span> <span class="hl-s">python:3.11-slim</span>
+<span class="hl-k">WORKDIR</span> /app
+
+<span class="hl-c"># Copy only installed packages, not the full build toolchain</span>
+<span class="hl-k">COPY</span> --from=builder /install /usr/local
+<span class="hl-k">COPY</span> src/ ./src/
+
+<span class="hl-c"># Run as non-root for security</span>
+<span class="hl-k">RUN</span> useradd <span class="hl-n">-m</span> appuser
+<span class="hl-k">USER</span> appuser
+
+<span class="hl-k">EXPOSE</span> <span class="hl-n">8000</span>
+<span class="hl-k">CMD</span> [<span class="hl-s">"python"</span>, <span class="hl-s">"-m"</span>, <span class="hl-s">"uvicorn"</span>, <span class="hl-s">"src.main:app"</span>, <span class="hl-s">"--host"</span>, <span class="hl-s">"0.0.0.0"</span>]</pre>
+  </div>
+
+  <!-- DOCKER COMPOSE EXAMPLE -->
+  <h3 style="margin:1.5rem 0 .75rem;font-size:1rem;color:var(--muted)">Example — compose.yaml for an ML service</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      </div>
+      <span>compose.yaml</span>
+    </div>
+    <pre><span class="hl-v">services</span>:
+  <span class="hl-v">api</span>:
+    <span class="hl-v">build</span>: <span class="hl-s">.</span>
+    <span class="hl-v">ports</span>: [<span class="hl-s">"8000:8000"</span>]
+    <span class="hl-v">environment</span>:
+      <span class="hl-v">MODEL_PATH</span>: <span class="hl-s">/models/v1</span>
+    <span class="hl-v">volumes</span>:
+      <span class="hl-n">- models:/models</span>
+    <span class="hl-v">depends_on</span>: [<span class="hl-s">redis</span>]
+
+  <span class="hl-v">redis</span>:
+    <span class="hl-v">image</span>: <span class="hl-s">redis:7-alpine</span>
+    <span class="hl-v">volumes</span>:
+      <span class="hl-n">- redis-data:/data</span>
+
+<span class="hl-v">volumes</span>:
+  <span class="hl-v">models</span>:
+  <span class="hl-v">redis-data</span>:</pre>
+  </div>
+
+  <!-- CHEAT SHEET TABLE -->
+  <h3 style="margin:2rem 0 .75rem;font-size:1rem;color:var(--muted)">Essential Docker Commands</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Command</th><th>Description</th><th>Common Flags</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>docker build -t name .</code></td><td>Build image from Dockerfile</td><td><code>--no-cache</code>, <code>--target</code></td></tr>
+        <tr><td><code>docker run -p 8000:8000 name</code></td><td>Start a container</td><td><code>-d</code> detach, <code>-v</code> volume, <code>--rm</code></td></tr>
+        <tr><td><code>docker ps</code></td><td>List running containers</td><td><code>-a</code> all, <code>-q</code> IDs only</td></tr>
+        <tr><td><code>docker exec -it id bash</code></td><td>Shell into container</td><td><code>-it</code> interactive TTY</td></tr>
+        <tr><td><code>docker logs id</code></td><td>View container output</td><td><code>-f</code> follow, <code>--tail N</code></td></tr>
+        <tr><td><code>docker compose up</code></td><td>Start Compose stack</td><td><code>-d</code> detach, <code>--build</code></td></tr>
+        <tr><td><code>docker scout cves name</code></td><td>Scan image for CVEs</td><td><code>--only-severity critical</code></td></tr>
+        <tr><td><code>docker system prune</code></td><td>Remove unused resources</td><td><code>-a</code> including images, <code>-f</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══════════════ AI AGENTS ═══════════════ -->
+<section class="section" id="ai-agents">
+  <p class="section-label" style="color:var(--ai)">Module 02</p>
+  <h2>AI Agents — Autonomous Intelligence</h2>
+  <p class="section-sub">
+    AI agents perceive their environment, reason over it, and take actions to reach a goal —
+    going beyond single-shot LLM calls into iterative, tool-using systems.
+  </p>
+
+  <div class="cards">
+    <div class="card ai">
+      <div class="card-icon">🧠</div>
+      <h3>ReAct Pattern</h3>
+      <p><strong>Re</strong>asoning + <strong>Act</strong>ing. The agent alternates: think about the next step, call a tool, observe the result, reason again. This loop continues until the goal is satisfied.</p>
+      <span class="tag tag-ai">Chain-of-Thought</span>
+      <span class="tag tag-ai">Tool Use</span>
+    </div>
+    <div class="card ai">
+      <div class="card-icon">🛠️</div>
+      <h3>Tool Use &amp; Function Calling</h3>
+      <p>Agents can call external tools: web search, code execution, database queries, API calls. The LLM generates structured JSON; the runtime executes it and returns the result.</p>
+      <span class="tag tag-ai">JSON Schema</span>
+      <span class="tag tag-ai">MCP</span>
+    </div>
+    <div class="card ai">
+      <div class="card-icon">🗺️</div>
+      <h3>Planning &amp; Memory</h3>
+      <p>Long-horizon tasks require decomposition. Agents maintain working memory (context window), episodic memory (vector DB), and can write plans to external stores.</p>
+      <span class="tag tag-ai">RAG</span>
+      <span class="tag tag-ai">Vector DB</span>
+      <span class="tag tag-orange">Long context</span>
+    </div>
+    <div class="card ai">
+      <div class="card-icon">🤝</div>
+      <h3>Multi-Agent Systems</h3>
+      <p>Orchestrator agents delegate sub-tasks to specialist agents. A research agent gathers data, a coder agent implements, a critic agent reviews — all coordinated by a supervisor.</p>
+      <span class="tag tag-ai">Orchestrator</span>
+      <span class="tag tag-ai">Delegation</span>
+    </div>
+    <div class="card ai">
+      <div class="card-icon">🔄</div>
+      <h3>Agentic Loops &amp; Guardrails</h3>
+      <p>Without constraints, agents can loop infinitely or take dangerous actions. Set max iterations, require human-in-the-loop for destructive actions, and validate outputs at each step.</p>
+      <span class="tag tag-ai">Safety</span>
+      <span class="tag tag-orange">HITL</span>
+    </div>
+    <div class="card ai">
+      <div class="card-icon">📡</div>
+      <h3>Model Context Protocol (MCP)</h3>
+      <p>Open standard by Anthropic for connecting agents to tools. Servers expose resources and tools via a uniform protocol; any MCP-compatible agent can consume them.</p>
+      <span class="tag tag-ai">MCP</span>
+      <span class="tag tag-ai">Anthropic</span>
+    </div>
+  </div>
+
+  <!-- AGENT ARCHITECTURE DIAGRAM (text-based) -->
+  <h3 style="margin:2.5rem 0 .75rem;font-size:1rem;color:var(--muted)">ReAct Agent Loop</h3>
+  <div class="pipeline">
+    <div class="pipeline-step" style="border-color:var(--ai)">👤 User Goal</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--ai)">🧠 Reason</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--ai)">🛠️ Select Tool</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--ai)">⚙️ Execute</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--ai)">👁️ Observe</div>
+    <div class="pipeline-arrow">↺</div>
+    <div class="pipeline-step" style="border-color:var(--mlops)">✅ Goal Met</div>
+  </div>
+
+  <!-- PYTHON AGENT CODE -->
+  <h3 style="margin:1.5rem 0 .75rem;font-size:1rem;color:var(--muted)">Example — Claude Agent with Tool Use (Python)</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      </div>
+      <span>agent.py</span>
+    </div>
+    <pre><span class="hl-k">import</span> <span class="hl-v">anthropic</span>
+<span class="hl-k">import</span> <span class="hl-v">json</span>
+
+<span class="hl-v">client</span> = anthropic.Anthropic()
+
+<span class="hl-v">tools</span> = [{
+    <span class="hl-s">"name"</span>: <span class="hl-s">"web_search"</span>,
+    <span class="hl-s">"description"</span>: <span class="hl-s">"Search the web for up-to-date information"</span>,
+    <span class="hl-s">"input_schema"</span>: {
+        <span class="hl-s">"type"</span>: <span class="hl-s">"object"</span>,
+        <span class="hl-s">"properties"</span>: {
+            <span class="hl-s">"query"</span>: {<span class="hl-s">"type"</span>: <span class="hl-s">"string"</span>, <span class="hl-s">"description"</span>: <span class="hl-s">"Search query"</span>}
+        },
+        <span class="hl-s">"required"</span>: [<span class="hl-s">"query"</span>]
+    }
+}]
+
+<span class="hl-k">def</span> <span class="hl-v">run_agent</span>(goal: str):
+    messages = [{<span class="hl-s">"role"</span>: <span class="hl-s">"user"</span>, <span class="hl-s">"content"</span>: goal}]
+
+    <span class="hl-k">while</span> <span class="hl-v">True</span>:
+        response = client.messages.create(
+            model=<span class="hl-s">"claude-sonnet-4-6"</span>,
+            max_tokens=<span class="hl-n">4096</span>,
+            tools=tools,
+            messages=messages
+        )
+
+        <span class="hl-k">if</span> response.stop_reason == <span class="hl-s">"end_turn"</span>:
+            <span class="hl-k">return</span> response.content[<span class="hl-n">0</span>].text  <span class="hl-c"># done</span>
+
+        <span class="hl-c"># Handle tool calls</span>
+        <span class="hl-k">for</span> block <span class="hl-k">in</span> response.content:
+            <span class="hl-k">if</span> block.type == <span class="hl-s">"tool_use"</span>:
+                result = execute_tool(block.name, block.input)
+                messages.append({<span class="hl-s">"role"</span>: <span class="hl-s">"assistant"</span>, <span class="hl-s">"content"</span>: response.content})
+                messages.append({<span class="hl-s">"role"</span>: <span class="hl-s">"user"</span>, <span class="hl-s">"content"</span>: [{
+                    <span class="hl-s">"type"</span>: <span class="hl-s">"tool_result"</span>,
+                    <span class="hl-s">"tool_use_id"</span>: block.id,
+                    <span class="hl-s">"content"</span>: result
+                }]})</pre>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <h3 style="margin:2rem 0 .75rem;font-size:1rem;color:var(--muted)">Agent Frameworks Comparison</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Framework</th><th>Strengths</th><th>Best For</th><th>Language</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--ai)">Claude Agent SDK</strong></td>
+          <td>Native tool use, MCP, prompt caching</td>
+          <td>Production Claude-powered agents</td>
+          <td>Python / TypeScript</td>
+        </tr>
+        <tr>
+          <td><strong>LangGraph</strong></td>
+          <td>Graph-based state machines, resumable</td>
+          <td>Complex multi-step workflows</td>
+          <td>Python</td>
+        </tr>
+        <tr>
+          <td><strong>AutoGen</strong></td>
+          <td>Multi-agent conversations, code execution</td>
+          <td>Collaborative agent teams</td>
+          <td>Python</td>
+        </tr>
+        <tr>
+          <td><strong>CrewAI</strong></td>
+          <td>Role-based agents, task delegation</td>
+          <td>Business process automation</td>
+          <td>Python</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══════════════ MLOPS ═══════════════ -->
+<section class="section" id="mlops">
+  <p class="section-label" style="color:var(--mlops)">Module 03</p>
+  <h2>MLOps — Production Machine Learning</h2>
+  <p class="section-sub">
+    MLOps bridges the gap between ML experimentation and reliable, scalable production systems —
+    applying DevOps principles to the full model lifecycle.
+  </p>
+
+  <div class="cards">
+    <div class="card mlops">
+      <div class="card-icon">🧪</div>
+      <h3>Experiment Tracking</h3>
+      <p>Track hyperparameters, metrics, and artifacts for every training run. MLflow and Weights &amp; Biases let you compare experiments and reproduce any result from a unique run ID.</p>
+      <span class="tag tag-mlops">MLflow</span>
+      <span class="tag tag-mlops">W&amp;B</span>
+      <span class="tag tag-mlops">DVC</span>
+    </div>
+    <div class="card mlops">
+      <div class="card-icon">🗃️</div>
+      <h3>Data Versioning</h3>
+      <p>DVC (Data Version Control) tracks datasets with Git-like semantics. Store large files in S3/GCS; check out any historical dataset version alongside the code that used it.</p>
+      <span class="tag tag-mlops">DVC</span>
+      <span class="tag tag-mlops">Lineage</span>
+    </div>
+    <div class="card mlops">
+      <div class="card-icon">🚀</div>
+      <h3>CI/CD for ML</h3>
+      <p>Automate training, evaluation, and deployment on every push. Gate deployments on metric thresholds — if validation accuracy drops &gt;2%, block the rollout automatically.</p>
+      <span class="tag tag-mlops">GitHub Actions</span>
+      <span class="tag tag-mlops">CML</span>
+    </div>
+    <div class="card mlops">
+      <div class="card-icon">📊</div>
+      <h3>Model Monitoring</h3>
+      <p>Detect data drift, prediction drift, and concept drift in production. Tools like Evidently and Grafana alert you when the live distribution diverges from training data.</p>
+      <span class="tag tag-mlops">Evidently</span>
+      <span class="tag tag-mlops">Grafana</span>
+      <span class="tag tag-orange">Drift</span>
+    </div>
+    <div class="card mlops">
+      <div class="card-icon">🏗️</div>
+      <h3>Feature Stores</h3>
+      <p>Centralize feature computation and serving. Feast and Tecton ensure training-serving skew is eliminated by using the same feature definitions for both offline and online contexts.</p>
+      <span class="tag tag-mlops">Feast</span>
+      <span class="tag tag-mlops">Tecton</span>
+    </div>
+    <div class="card mlops">
+      <div class="card-icon">📦</div>
+      <h3>Model Registry &amp; Serving</h3>
+      <p>The registry is the source of truth for promoted models. Serve with BentoML, TorchServe, or Triton behind a load balancer. Support canary deploys and A/B traffic splitting.</p>
+      <span class="tag tag-mlops">MLflow Registry</span>
+      <span class="tag tag-mlops">BentoML</span>
+    </div>
+  </div>
+
+  <!-- MLOPS PIPELINE -->
+  <h3 style="margin:2.5rem 0 .75rem;font-size:1rem;color:var(--muted)">End-to-End MLOps Pipeline</h3>
+  <div class="pipeline">
+    <div class="pipeline-step" style="border-color:var(--mlops)">📥 Data Ingestion</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--mlops)">🔬 Feature Eng.</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--mlops)">🏋️ Train</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--mlops)">✅ Evaluate</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--mlops)">📦 Register</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--mlops)">🚀 Deploy</div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step" style="border-color:var(--ai)">📊 Monitor</div>
+  </div>
+
+  <!-- MLFLOW CODE -->
+  <h3 style="margin:1.5rem 0 .75rem;font-size:1rem;color:var(--muted)">Example — Tracking an experiment with MLflow</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      </div>
+      <span>train.py</span>
+    </div>
+    <pre><span class="hl-k">import</span> <span class="hl-v">mlflow</span>
+<span class="hl-k">import</span> <span class="hl-v">mlflow.sklearn</span>
+<span class="hl-k">from</span> <span class="hl-v">sklearn.ensemble</span> <span class="hl-k">import</span> <span class="hl-v">RandomForestClassifier</span>
+<span class="hl-k">from</span> <span class="hl-v">sklearn.metrics</span> <span class="hl-k">import</span> <span class="hl-v">accuracy_score</span>
+
+mlflow.set_experiment(<span class="hl-s">"fraud-detection-v2"</span>)
+
+<span class="hl-k">with</span> mlflow.start_run():
+    <span class="hl-c"># Log hyperparameters</span>
+    params = {<span class="hl-s">"n_estimators"</span>: <span class="hl-n">200</span>, <span class="hl-s">"max_depth"</span>: <span class="hl-n">8</span>, <span class="hl-s">"random_state"</span>: <span class="hl-n">42</span>}
+    mlflow.log_params(params)
+
+    model = RandomForestClassifier(**params)
+    model.fit(X_train, y_train)
+
+    acc = accuracy_score(y_val, model.predict(X_val))
+    mlflow.log_metric(<span class="hl-s">"val_accuracy"</span>, acc)
+
+    <span class="hl-c"># Log the model artifact</span>
+    mlflow.sklearn.log_model(
+        model, <span class="hl-s">"model"</span>,
+        registered_model_name=<span class="hl-s">"fraud-detector"</span>
+    )
+
+    print(<span class="hl-s">f"Accuracy: {acc:.4f}"</span>)</pre>
+  </div>
+
+  <!-- STACK TABLE -->
+  <h3 style="margin:2rem 0 .75rem;font-size:1rem;color:var(--muted)">Popular MLOps Stack at a Glance</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Open Source Options</th><th>Managed Cloud Options</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Orchestration</td><td>Airflow, Prefect, Metaflow</td><td>AWS SageMaker Pipelines, Vertex AI</td></tr>
+        <tr><td>Experiment Tracking</td><td>MLflow, DVC</td><td>Weights &amp; Biases, Comet ML</td></tr>
+        <tr><td>Feature Store</td><td>Feast, Hopsworks</td><td>Tecton, Databricks Feature Store</td></tr>
+        <tr><td>Model Registry</td><td>MLflow Registry</td><td>SageMaker Model Registry</td></tr>
+        <tr><td>Serving</td><td>BentoML, Triton, TorchServe</td><td>SageMaker Endpoints, Vertex Prediction</td></tr>
+        <tr><td>Monitoring</td><td>Evidently, Grafana + Prometheus</td><td>Arize AI, WhyLabs</td></tr>
+        <tr><td>Container Platform</td><td>Kubernetes + Kubeflow</td><td>EKS, GKE, AKS</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<section class="section" id="quiz">
+  <p class="section-label" style="color:var(--accent-blue)">Knowledge Check</p>
+  <h2>Test Your Understanding</h2>
+  <p class="section-sub">Answer the questions below to check what you've learned. Score is tracked in your progress bars above.</p>
+
+  <!-- Q1 -->
+  <div class="quiz" id="q1">
+    <h3>Docker</h3>
+    <div class="quiz-question"></div>
+    <div class="quiz-options"></div>
+    <div class="quiz-feedback" id="q1-fb"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz" id="q2">
+    <h3>AI Agents</h3>
+    <div class="quiz-question"></div>
+    <div class="quiz-options"></div>
+    <div class="quiz-feedback" id="q2-fb"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz" id="q3">
+    <h3>MLOps</h3>
+    <div class="quiz-question"></div>
+    <div class="quiz-options"></div>
+    <div class="quiz-feedback" id="q3-fb"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz" id="q4">
+    <h3>Integration</h3>
+    <div class="quiz-question"></div>
+    <div class="quiz-options"></div>
+    <div class="quiz-feedback" id="q4-fb"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p style="margin-bottom:.5rem">
+    <strong>DevAI Learning Hub</strong> · Docker · AI Agents · MLOps
+  </p>
+  <p>
+    Built for learners · 2026 ·
+    <a href="https://docs.docker.com" target="_blank">Docker Docs</a> ·
+    <a href="https://docs.anthropic.com" target="_blank">Anthropic Docs</a> ·
+    <a href="https://mlflow.org/docs/latest/index.html" target="_blank">MLflow Docs</a>
+  </p>
+</footer>
+
+<script>
+  const scores   = { docker: 0, ai: 0, mlops: 0 };
+  const answered = {};
+  const topicMap = { q1: 'docker', q2: 'ai', q3: 'mlops', q4: null };
+
+  async function loadQuiz() {
+    try {
+      const res  = await fetch('/api/quiz');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      data.forEach(q => {
+        const container  = document.getElementById(q.id);
+        if (!container) return;
+        container.querySelector('.quiz-question').textContent = q.question;
+        const optionsDiv = container.querySelector('.quiz-options');
+        q.options.forEach((text, idx) => {
+          const btn = document.createElement('button');
+          btn.className   = 'quiz-option';
+          btn.textContent = text;
+          btn.addEventListener('click', () => submitAnswer(q.id, idx, btn, container));
+          optionsDiv.appendChild(btn);
+        });
+      });
+    } catch (err) {
+      console.error('Failed to load quiz:', err);
+    }
+  }
+
+  async function submitAnswer(qid, answerIndex, clickedBtn, container) {
+    if (answered[qid]) return;
+    try {
+      const res = await fetch('/api/quiz/check', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ question_id: qid, answer_index: answerIndex }),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const { correct, correct_index, feedback } = await res.json();
+
+      answered[qid] = true;
+      clickedBtn.classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) {
+        container.querySelectorAll('.quiz-option')[correct_index].classList.add('correct');
+      }
+
+      const fb = document.getElementById(qid + '-fb');
+      fb.textContent   = feedback;
+      fb.style.display = 'block';
+
+      if (correct && topicMap[qid]) {
+        scores[topicMap[qid]]++;
+        updateProgress();
+      }
+    } catch (err) {
+      console.error('Failed to submit answer:', err);
+    }
+  }
+
+  function updateProgress() {
+    [['docker','pb-docker','pv-docker'],
+     ['ai','pb-ai','pv-ai'],
+     ['mlops','pb-mlops','pv-mlops']].forEach(([key, bar, val]) => {
+      const pct = scores[key] * 100;
+      document.getElementById(bar).style.width = pct + '%';
+      document.getElementById(val).textContent  = pct + '%';
+    });
+  }
+
+  loadQuiz();
+
+  // Scroll animation (unchanged)
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.progress-bar-fill').forEach(b => {
+          const t = b.style.width; b.style.width = '0%';
+          setTimeout(() => { b.style.width = t; }, 100);
+        });
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.progress-track').forEach(el => observer.observe(el));
+
+  // Smooth scroll (unchanged)
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+</script>
+</body>
+</html>
